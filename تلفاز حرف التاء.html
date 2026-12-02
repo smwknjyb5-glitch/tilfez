@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلفاز حرف التاء</title>
+<style>
+:root{--bg:#fff3e0;--ink:#3a2410;--card:#fff;--tv:#7a4a24;--tv2:#52301a;--scr:#fdfdf5;--acc:#e0245e;--ok:#2e9e5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1610;--ink:#f6e6d0;--card:#2c2117;--tv:#9a6334;--tv2:#6c4220;--scr:#2a2a24;--acc:#ff6b8f;--ok:#4cd08a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;text-align:center;padding:14px;min-height:100vh}
+h1{margin:4px 0;font-size:1.5rem}
+#pos{font-size:1.05rem;margin:6px;min-height:1.5em}
+#letter{font-size:4rem;color:var(--acc);line-height:1.2;font-weight:bold;min-height:1.2em}
+.tv{position:relative;width:min(340px,92vw);margin:14px auto 6px;background:var(--tv);border:8px solid var(--tv2);border-radius:24px;padding:14px}
+.tv::before,.tv::after{content:"";position:absolute;top:-52px;width:4px;height:50px;background:var(--tv2);border-radius:3px}
+.tv::before{right:38%;transform:rotate(-24deg)}
+.tv::after{left:38%;transform:rotate(24deg)}
+.screen{position:relative;height:230px;background:#111;border-radius:18px;overflow:hidden;border:5px solid var(--tv2)}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:none}
+.screen.noise canvas{display:block}
+#pic{position:absolute;inset:0;background:var(--scr);color:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.screen.on #pic{display:flex}
+.screen.noise #pic{display:none}
+#emo{font-size:4rem}
+#word{font-size:2.3rem;font-weight:bold}
+#word b{color:var(--acc)}
+#ch{position:absolute;top:6px;left:8px;background:#000a;color:#7CFC7C;font-family:monospace;padding:2px 8px;border-radius:6px;font-size:.95rem;display:none;direction:ltr}
+.screen.on #ch,.screen.noise #ch{display:block}
+.remote{width:min(300px,90vw);margin:10px auto;background:#2d2d33;border-radius:26px;padding:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.remote button{font:inherit;font-size:1.1rem;border:0;border-radius:30px;padding:10px 16px;background:#55555f;color:#fff;cursor:pointer}
+.remote #pw{background:#d92b2b;font-size:1.3rem}
+.remote #nx{background:var(--ok)}
+.remote button:disabled{opacity:.35;cursor:default}
+#mix{font:inherit;font-size:1rem;border:0;border-radius:30px;padding:8px 20px;background:var(--tv2);color:#fff;cursor:pointer;margin:6px}
+.hint{margin:6px;opacity:.85}
+.bar{max-width:420px;margin:8px auto;height:12px;background:var(--card);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+#end{font-size:1.4rem;color:var(--ok);margin:8px}
+</style>
+</head>
+<body>
+<h1>📺 تلفاز حرف التاء</h1>
+<div id="pos"></div>
+<div id="letter"></div>
+<div class="tv">
+  <div class="screen" id="scr">
+    <canvas id="cv" width="64" height="46"></canvas>
+    <div id="ch"></div>
+    <div id="pic"><div id="emo"></div><div id="word"></div></div>
+  </div>
+</div>
+<div class="remote">
+  <button id="pw">⏻ تشغيل</button>
+  <button id="pv" disabled>▶ السابقة</button>
+  <button id="nx" disabled>القناة التالية ◀</button>
+</div>
+<div class="hint" id="hint">اِضغطْ على الزرّ الأحمر في جهاز التحكّم لتشغيل التلفاز 👆</div>
+<div id="end"></div>
+<div class="bar"><i id="fill"></i></div>
+<button id="mix">🔀 ترتيب عشوائي</button>
+<script>
+const P=["في أول الكلمة","في وسط الكلمة","في آخر الكلمة"];
+const D=[
+[0,"تَ","🌴",["","تَ","مْر"]],[0,"تَ","👑",["","تَ","اج"]],[0,"تُ","🍎",["","تُ","فَّاحَة"]],[0,"تُ","🍓",["","تُ","وت"]],[0,"تِ","🐊",["","تِ","مْسَاح"]],[0,"تِ","📺",["","تِ","لْفَاز"]],[0,"تِ","🧑‍🎓",["","تِ","لْمِيذ"]],
+[1,"ـتَ","✍️",["كَ","تَ","بَ"]],[1,"ـتَ","🔑",["مِفْ","تَ","اح"]],[1,"ـتُ","📚",["كُ","تُ","ب"]],[1,"ـتِ","🧒",["يَ","تِ","يم"]],[1,"ـتِ","🕯️",["فَ","تِ","يلَة"]],[1,"ـتْ","🐥",["كَ","تْ","كُوت"]],[1,"ـتْ","🦺",["سَ","تْ","رَة"]],[1,"ـتَّ","6️⃣",["سِ","تَّ","ة"]],[1,"ـتِّ","🔢",["سِ","تِّ","ين"]],
+[2,"ـتَ","✍️",["كَتَبْ","تَ",""],"أنتَ"],[2,"ـتُ","✍️",["كَتَبْ","تُ",""],"أنا"],[2,"ـتِ","✍️",["كَتَبْ","تِ",""],"أنتِ"],
+[2,"ـتْ","🏠",["بَيْ","تْ",""]],[2,"ـتْ","🫒",["زَيْ","تْ",""]],[2,"ـتْ","🔊",["صَوْ","تْ",""]],[2,"ـتْ","🐋",["حُو","تْ",""]],
+[2,"ـتٌ","🏠",["بَيْ","تٌ",""]],[2,"ـتًا","🏡",["بَيْ","تًا",""]],[2,"ـتٍ","🏘️",["بَيْ","تٍ",""]]
+];
+const D0=[...D];let i=-1,on=false,max=-1,rnd=false,tm=0,ac;
+const $=id=>document.getElementById(id),scr=$("scr"),cx=$("cv").getContext("2d");
+let nt=null;
+function noise(on){clearInterval(nt);if(!on)return;nt=setInterval(()=>{const im=cx.createImageData(64,46);for(let k=0;k<im.data.length;k+=4){const v=Math.random()*255;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}cx.putImageData(im,0,0)},70)}
+function click(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=900;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.08);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
+function say(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="ar";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function kind(l){return/ّ/.test(l)?" — بالشدّة":/[ًٌٍ]/.test(l)?" — بالتنوين":""}
+function go(n){
+  if(n<0||n>=D.length)return;
+  i=n;click();clearTimeout(tm);
+  scr.className="screen noise";noise(true);
+  $("ch").textContent="CH "+String(i+1).padStart(2,"0");
+  $("letter").textContent="…";$("pos").textContent="";$("end").textContent="";
+  $("pv").disabled=$("nx").disabled=true;
+  tm=setTimeout(()=>{
+    noise(false);const d=D[i];
+    scr.className="screen on";
+    $("emo").textContent=d[2];
+    $("word").innerHTML=d[3][0]+"<b>"+d[3][1]+"</b>"+d[3][2];
+    $("letter").textContent=d[1];
+    $("pos").textContent="القناة "+(i+1)+" من "+D.length+" — "+P[d[0]]+kind(d[1])+(d[4]?" — "+d[4]:"");
+    max=Math.max(max,i);
+    $("fill").style.width=((max+1)/D.length*100)+"%";
+    $("pv").disabled=i==0;$("nx").disabled=false;
+    $("nx").textContent=i==D.length-1?"🔁 من جديد":"القناة التالية ◀";
+    if(i==D.length-1)$("end").textContent="🎉 أحسنتَ! شاهدتَ كلَّ قنوات حرف التاء";
+    say(d[3].join(""));
+  },800);
+}
+function off(){on=false;i=-1;clearTimeout(tm);noise(false);scr.className="screen";
+  $("letter").textContent="";$("pos").textContent="";$("end").textContent="";$("pv").disabled=$("nx").disabled=true;
+  $("pw").textContent="⏻ تشغيل";$("hint").style.display="";$("fill").style.width="0";max=-1}
+$("pw").onclick=()=>{click();if(!on){on=true;$("pw").textContent="⏻ إطفاء";$("hint").style.display="none";go(0)}else off()};
+$("nx").onclick=()=>{if(i==D.length-1){max=-1;go(0)}else go(i+1)};
+$("pv").onclick=()=>go(i-1);
+$("mix").onclick=()=>{rnd=!rnd;if(rnd){for(let j=D.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[D[j],D[k]]=[D[k],D[j]]}}else{D.splice(0,D.length,...D0)}$("mix").textContent=rnd?"↩︎ الترتيب الأصلي":"🔀 ترتيب عشوائي";max=-1;if(on)go(0)};
+</script>
+</body>
+</html>
